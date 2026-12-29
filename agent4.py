@@ -51,7 +51,7 @@ import tools                      # the four tool functions, unchanged
 # Where the model is served, and which model to ask for.
 #
 # Read from the environment, so this same file runs unchanged on both machines.
-# The defaults are the laptop's Ollama. On the department server you export
+# The defaults are the laptop's Ollama. On the GPU server you export
 # AGENT_BASE_URL and AGENT_MODEL instead of editing this file; start_vllm.sh
 # prints the exact lines to export.
 BASE_URL = os.environ.get("AGENT_BASE_URL", "http://localhost:11434/v1")
@@ -64,7 +64,7 @@ MODEL = os.environ.get("AGENT_MODEL", "qwen3:4b")
 #
 # TEMPERATURE = 0 makes the model take its most likely next token every time, so
 # the same input gives the same output. Without it the server's default applies,
-# which samples — and on 20 November four runs of the same question produced four
+# which samples — and in one test four runs of the same question produced four
 # different answers from memory (6, 7, 7, 4) and two different first queries. A
 # single run per condition then measures the sampling, not the mechanism being
 # tested, and no comparison between conditions is valid.
@@ -88,7 +88,7 @@ MAX_CUTOFFS = 2         # how often a reply may run out of tokens mid-reasoning
 # --max-model-len, which start_vllm.sh now sets to 32768. A warning is printed
 # when a turn's input gets close to it. It was 4096 on ollama's default, and
 # T2-09 reached 3,906 of those 4,096, at which point the oldest messages were
-# silently dropped. At 16384 on 4 December, T2-11 reached 16,385 and vLLM
+# silently dropped. At 16384, T2-11 reached 16,385 and vLLM
 # refused the request outright rather than dropping anything.
 CONTEXT_LIMIT = int(os.environ.get("AGENT_CONTEXT_LIMIT", "32768"))
 
@@ -313,7 +313,7 @@ def schema_json():
 
     The full schema belongs in the system prompt — table
     name, column name, type — because "database schema is very specific, gloss
-    is too generic". The runs of 4 December are the evidence: 55% of every tool
+    is too generic". The development runs are the evidence: 55% of every tool
     call the agent made was list_tables or describe_table, one turn each before
     any query was written, and on T2-07 the model still concluded that the
     database held no building types while 건물용도 sat in `rent` all along.
@@ -364,8 +364,8 @@ def schema_text(gloss):
 
     With `gloss`, each table's grain sentence and each column's note from
     tools.GLOSS appear beside the type, in one block rather than two. They are
-    in the prompt rather than behind describe_table because of what the runs of
-    8 December showed: with the schema in the prompt the model stopped calling
+    in the prompt rather than behind describe_table because of what later development
+    runs showed: with the schema in the prompt the model stopped calling
     describe_table at all, so the gloss never reached it, and the median
     question fell from five turns to two.
 
@@ -596,7 +596,7 @@ def run_tool(name, args, gloss, schema=False):
     """
     if name == "list_tables":
         if schema:
-            # Withdrawn once the schema is in the prompt. On 4 December it was
+            # Withdrawn once the schema is in the prompt. In development runs it was
             # called exactly once in every one of the 34 question-runs, always
             # as the opening move, spending a turn to be told six names the
             # model has now already been given. Saying so beats answering it,
@@ -781,7 +781,7 @@ SELF_CHECK = (
 # template by critique_message(). The model answers them. The program does not
 # judge whether they are met.
 #
-# Every line was written from a failure in the runs of 4 December, named beside
+# Every line was written from a failure in the development runs, named beside
 # it. None mentions a table, a column or a question, so the list applies to any
 # question over any database.
 CRITERIA = [
@@ -909,7 +909,7 @@ def feedback_column_error(sql, result):
     function and 만원 as the argument, so the error names 만원 — a string that
     is in no column by itself and inside three of them.
 
-    The model does not recover from this well. On T2-09 of 8 December it
+    The model does not recover from this well. On T2-09 it
     concluded the schema was wrong, announced that the real columns were
     임대료 and 보증금, ran no query at all, and the question was scored with no
     query behind it. On T2-05 it spent turns 4, 5 and 6 on the same confusion,
@@ -963,7 +963,7 @@ def feedback_values(sql, rows):
     error for a column that is absent and nothing at all for a value that is
     absent, so the query succeeded, returned one row of NULL, and the model
     reported that as the answer. sample_values settles it in one call, and it
-    was called twice in 34 question-runs on 4 December, so the agent calls it
+    was called twice in 34 question-runs, so the agent calls it
     rather than waiting for the model to think of it.
 
     Nothing here names a table, a column or a question. The query says which
