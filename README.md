@@ -2,7 +2,7 @@
 
 Code for the paper "A Natural-Language Query Agent for Seoul Public Administrative Data: Design,
 Evaluation, and Failure Analysis with Qwen3-4B" (course project, Natural Language Processing
-(Capstone Design), Sogang University, Fall 2026).
+(Capstone Design), Fall 2026).
 
 The agent answers English questions about Korean public data (rent, parks, stations, population,
 crime of Seoul). The data is in a SQLite database with Korean table content. A Qwen3 model served
